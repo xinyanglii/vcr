@@ -1,6 +1,6 @@
 # Variational Secret Common Randomness Extraction
 
-Code for the paper [Variational Secret Common Randomness Extraction](https://arxiv.org/abs/2510.02048) (accepted for publication in the IEEE Transactions on Wireless Communications).
+Code for the paper [Variational Secret Common Randomness Extraction](https://arxiv.org/abs/2510.02048) (IEEE Transactions on Wireless Communications, vol. 25, pp. 26256–26271, 2026, [doi:10.1109/TWC.2026.3748525](https://doi.org/10.1109/TWC.2026.3748525)).
 Stage 1 (VPQ, variational probabilistic quantization) trains neural encoders that map the correlated observations of Alice and Bob to discrete symbols W and V, with a mismatch loss, a uniformity loss and, against an eavesdropper Eve, a leakage loss estimated by an adversarially trained predictor.
 Stage 2 reconciles the residual mismatches with a Reed-Solomon code-offset secure sketch.
 
@@ -91,7 +91,10 @@ docs/      reproduction, data and configuration guides
   title   = {Variational Secret Common Randomness Extraction},
   author  = {Li, Xinyang and Andrei, Vlad C. and Gu, Peter J. and Chen, Yiqi and M{\"o}nich, Ullrich J. and Boche, Holger},
   journal = {IEEE Transactions on Wireless Communications},
+  volume  = {25},
+  pages   = {26256--26271},
   year    = {2026},
+  doi     = {10.1109/TWC.2026.3748525},
   note    = {arXiv:2510.02048}
 }
 ```
