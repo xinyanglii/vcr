@@ -1,0 +1,7 @@
+_target_: src.data.ramap_datamodule.RAMAPDataModule
+data_dir: ${paths.data_dir}O1_28_40m_np
+num_workers: 0
+pin_memory: true
+persistent_workers: true
+eve_range_uncertainty: 5
+eve_angle_uncertainty: 10

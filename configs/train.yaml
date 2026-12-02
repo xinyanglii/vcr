@@ -1,0 +1,50 @@
+# @package _global_
+
+# specify here default configuration
+# order of defaults determines the order in which configs override each other
+defaults:
+  - _self_
+  - data: fading
+  - model: vpq_fading
+  - callbacks: default
+  - logger: null # set logger here or use command line (e.g. `python src/train.py logger=csv`)
+  - trainer: default
+  - paths: default
+  - extras: default
+  - hydra: default
+
+  # experiment configs allow for version control of specific hyperparameters
+  # e.g. best hyperparameters for given model and datamodule
+  - experiment: null
+
+  # optional local config for machine/user specific settings
+  # it's optional since it doesn't need to exist and is excluded from version control
+  - optional local: default
+
+  # debugging config (enable through command line, e.g. `python src/train.py debug=default`)
+  - debug: null
+
+# task name, determines output directory path
+task_name: "train"
+
+# quantizer alphabet size |W|; encoder configs interpolate ${wdim} and the
+# experiment configs override it (sweep: `-m experiment=vpq_fading wdim=16,...,256`)
+wdim: 64
+
+# tags to help you identify your experiments
+# you can overwrite this in experiment configs
+# overwrite from command line with `python src/train.py tags="[first_tag, second_tag]"`
+tags: ["dev"]
+
+# set False to skip model training
+train: True
+
+# evaluate on test set after training, using the run's own last.ckpt
+# (eval never uses best.ckpt — see src/train.py)
+test: True
+
+# checkpoint path to resume training from
+ckpt_path: null
+
+# seed for random number generators in pytorch, numpy and python.random
+seed: null

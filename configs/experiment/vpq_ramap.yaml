@@ -1,0 +1,90 @@
+# @package _global_
+
+# python src/train.py experiment=vpq_ramap
+
+defaults:
+  - override /data: ramap
+  - override /model: vpq_ramap
+  - override /callbacks: default
+  - override /trainer: gpu
+  - override /logger: wandb
+
+tags: "ramap"
+
+seed: 10
+
+wdim: 16
+
+trainer:
+  min_epochs: 10
+  max_epochs: 1000
+  devices: 4
+  strategy: "ddp_find_unused_parameters_true"
+
+model:
+  encoder_alice:
+    num_layers: 4
+    nhead: 8
+    dim_feedforward: 1024
+    dropout: 0.0
+  encoder_bob:
+    num_layers: 4
+    nhead: 8
+    dim_feedforward: 1024
+    dropout: 0.0
+  share_encoder: false
+  leak_weight: 0
+  acc_weight: 1
+  adaptive_leak_weight: true
+  train_eve_per_steps: 0
+  after_steps_no_ab: -1
+  ema_factor: 0.0
+  optimizer:
+    _target_: torch.optim.AdamW
+    _partial_: true
+    lr: 1e-4
+    weight_decay: 1e-4
+  optimizer_eve:
+    _target_: torch.optim.AdamW
+    _partial_: true
+    lr: 1e-5
+    weight_decay: ${..optimizer.weight_decay}
+  scheduler: null
+
+data:
+  data_dir: ${paths.data_dir}O1_28_40m_np
+  bs_noise_powerdb_range: [-160, -120]
+  ue_noise_powerdb_range: [-160, -120]
+  batch_size: 2048
+  num_workers: 64
+  ue_downsample_factor: 0.5
+  correlated_eve: false
+  alice_transform:
+    _target_: src.data.components.ramap_datasets.NormalizeTransform
+    mean: 0
+    std: 1.5e-5
+  bob_transform:
+    _target_: src.data.components.ramap_datasets.NormalizeTransform
+    mean: 0
+    std: 1e-4
+  eve_transform: null
+
+callbacks:
+  early_stopping: null
+  model_checkpoint:
+    monitor: "val/loss"
+    mode: "min"
+    filename: "best"
+
+logger:
+  wandb:
+    project: "vpq_ramap"
+    group: W${wdim}
+    tags: ["${tags}"]
+    name: ${tags}
+hydra:
+  run:
+    dir: ${paths.log_dir}/${tags}/W${wdim}
+  sweep:
+    dir: ${paths.log_dir}/${tags}
+    subdir: W${wdim}

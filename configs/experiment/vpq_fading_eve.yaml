@@ -1,0 +1,99 @@
+# @package _global_
+
+# VPQ on fading channel with Eve. Mixed-SNR training:
+#   SNR_ab ~ Uniform[0, 30] dB, SNR_eve fixed at 0 dB
+#
+# Used for:
+#   (a) Uncorrelated Eve — `data.correlated_eve=false` (default):
+#       python src/train.py experiment=vpq_fading_eve wdim=64
+#   (b) Correlated Eve — the two-stage recipe of scripts/train_fading.sh,
+#       which is the authority for every override of that run.
+
+defaults:
+  - override /data: fading
+  - override /model: vpq_fading
+  - override /callbacks: default
+  - override /trainer: gpu
+  - override /logger: wandb
+
+tags: "fading_with_eve"
+
+seed: 10
+
+wdim: 64
+
+set_sharing_strategy_file_system: true
+
+trainer:
+  min_epochs: 10
+  max_epochs: 300
+  devices: 1
+
+model:
+  share_encoder: true
+  encoder_alice:
+    in_size:
+      - 1
+      - ${data.channel_dim}
+    num_layers: 8
+    hidden_size: 1024
+    batch_norm: true
+    dropout: 0.0
+  encoder_bob:
+    in_size:
+      - 1
+      - ${data.channel_dim}
+    num_layers: 8
+    hidden_size: 1024
+    batch_norm: true
+    dropout: 0.0
+  encoder_eve:
+    in_size:
+      - 1
+      - ${data.channel_dim}
+    num_layers: 8
+    hidden_size: 2048
+    batch_norm: true
+    dropout: 0.0
+  leak_weight: 1.0
+  adaptive_leak_weight: true
+  train_eve_per_steps: 1
+  after_steps_no_ab: 50000
+  optimizer:
+    _target_: torch.optim.Adam
+    _partial_: true
+    lr: 3e-5
+  optimizer_eve:
+    _target_: torch.optim.Adam
+    _partial_: true
+    lr: ${..optimizer.lr}
+
+data:
+  channel_dim: 8
+  noise_db_alice: [-30.0, 0.0]
+  noise_db_bob: [-30.0, 0.0]
+  noise_db_eve: 0.0
+  correlated_eve: false
+  batch_size: 2048
+  num_workers: 16
+
+callbacks:
+  early_stopping: null
+  model_checkpoint:
+    monitor: "val/loss"
+    mode: "min"
+    filename: "best"
+
+logger:
+  wandb:
+    project: "vpq_fading"
+    group: W${wdim}
+    tags: ["${tags}"]
+    name: ${tags}
+
+hydra:
+  run:
+    dir: ${paths.log_dir}/${tags}/D${data.channel_dim}/correlated_eve=${data.correlated_eve}/W${wdim}/
+  sweep:
+    dir: ${paths.log_dir}/${tags}/D${data.channel_dim}/correlated_eve=${data.correlated_eve}/
+    subdir: W${wdim}

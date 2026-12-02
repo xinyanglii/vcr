@@ -1,0 +1,10 @@
+_target_: src.models.components.encdec.TransformerEncDec
+in_size: [288, 64]
+out_dim: ${wdim}
+d_model: 256
+nhead: 8
+dim_feedforward: 2048
+num_layers: 4
+learn_pe: true
+dropout: 0.1
+activation: "relu"

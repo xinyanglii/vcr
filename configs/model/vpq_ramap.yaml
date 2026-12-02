@@ -1,0 +1,32 @@
+defaults:
+  - encoder@encoder_alice: tf
+  - encoder@encoder_bob: tf
+  - encoder@encoder_eve: mlp
+
+_target_: src.models.vpq_module.VariationalProbabilisticQuantizationLitModule
+share_encoder: false
+encoder_eve:
+  in_size: [1, 2]
+  batch_norm: True
+  dropout: 0.0
+acc_weight: 1.0
+leak_weight: 0
+adaptive_leak_weight: false
+leak_weight_max: 10
+train_eve_per_steps: 0
+after_steps_no_ab: -1
+ema_factor: 0.9
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 3e-4
+  weight_decay: 0.0
+
+optimizer_eve:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 3e-4
+  weight_decay: 0.0
+
+scheduler: null
+scheduler_eve: null
